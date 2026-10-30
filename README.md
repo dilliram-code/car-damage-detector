@@ -147,3 +147,4 @@ python3 -m unittest test_pipeline.py
 ## 📜 License
 
 MIT License. Designed and developed for next-generation automated vehicle inspection and collision appraisal.
+

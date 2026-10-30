@@ -498,3 +498,4 @@ def get_predictor() -> CarDamagePredictor:
     if _predictor_instance is None:
         _predictor_instance = CarDamagePredictor()
     return _predictor_instance
+
