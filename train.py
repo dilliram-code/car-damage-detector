@@ -58,13 +58,11 @@ class TransformDataset(torch.utils.data.Dataset):
 def load_dataset(dataset_dir: str = "dataset", val_split: float = 0.2, seed: int = 42, img_size: int = 160):
     train_transform, val_transform = get_data_transforms(img_size)
 
-    # Base dataset without transform for raw PIL loading
     base_dataset = datasets.ImageFolder(root=dataset_dir, transform=None)
     classes = base_dataset.classes
-    print(f"Dataset classes ({len(classes)}): {classes}")
-    print(f"Total images: {len(base_dataset)}")
+    print(f"Dataset classes ({len(classes)}): {classes}", flush=True)
+    print(f"Total images: {len(base_dataset)}", flush=True)
 
-    # Stratified split by class
     indices = list(range(len(base_dataset)))
     targets = base_dataset.targets
 
@@ -85,7 +83,7 @@ def load_dataset(dataset_dir: str = "dataset", val_split: float = 0.2, seed: int
     train_ds = TransformDataset(train_subset, train_transform)
     val_ds = TransformDataset(val_subset, val_transform)
 
-    print(f"Split: {len(train_ds)} train images, {len(val_ds)} validation images")
+    print(f"Split: {len(train_ds)} train images, {len(val_ds)} validation images", flush=True)
     return train_ds, val_ds, classes
 
 
@@ -143,12 +141,10 @@ def evaluate(model: nn.Module, loader: DataLoader, criterion: nn.Module, device:
     epoch_loss = running_loss / total
     epoch_acc = (correct / total) * 100.0
 
-    # Confusion matrix
     cm = np.zeros((num_classes, num_classes), dtype=int)
     for p, t in zip(all_preds, all_targets):
         cm[t][p] += 1
 
-    # Per-class metrics
     per_class = {}
     for c in range(num_classes):
         tp = cm[c][c]
@@ -173,14 +169,14 @@ def evaluate(model: nn.Module, loader: DataLoader, criterion: nn.Module, device:
 def run_training(
     dataset_dir: str = "dataset",
     output_dir: str = "models",
-    epochs: int = 10,
+    epochs: int = 8,
     batch_size: int = 32,
     lr: float = 1e-3,
     img_size: int = 160
 ) -> Dict:
     os.makedirs(output_dir, exist_ok=True)
-    device = torch.device("cpu")  # CPU is deterministic and rapid on Apple Silicon
-    print(f"Using device for training: {device}")
+    device = torch.device("cpu")
+    print(f"Using device for training: {device}", flush=True)
 
     train_ds, val_ds, classes = load_dataset(dataset_dir=dataset_dir, img_size=img_size)
 
@@ -201,7 +197,7 @@ def run_training(
     model_save_path = os.path.join(output_dir, "car_damage_model.pth")
     metrics_save_path = os.path.join(output_dir, "model_metrics.json")
 
-    print(f"\nStarting training for {epochs} epochs...")
+    print(f"\nStarting training for {epochs} epochs...", flush=True)
     start_time = time.time()
 
     for epoch in range(1, epochs + 1):
@@ -220,12 +216,12 @@ def run_training(
             "time_sec": round(epoch_time, 2)
         })
 
-        is_best = val_acc > best_val_acc
+        is_best = val_acc >= best_val_acc
         mark = " * [BEST]" if is_best else ""
         print(f"Epoch [{epoch:02d}/{epochs:02d}] "
               f"Train Loss: {train_loss:.4f} | Train Acc: {train_acc:.2f}% | "
               f"Val Loss: {val_loss:.4f} | Val Acc: {val_acc:.2f}% | "
-              f"Time: {epoch_time:.1f}s{mark}")
+              f"Time: {epoch_time:.1f}s{mark}", flush=True)
 
         if is_best:
             best_val_acc = val_acc
@@ -233,7 +229,6 @@ def run_training(
             best_cm = cm
             best_per_class = per_class
 
-            # Save model checkpoint
             torch.save({
                 "epoch": epoch,
                 "model_state_dict": model.state_dict(),
@@ -244,10 +239,9 @@ def run_training(
             }, model_save_path)
 
     total_training_time = time.time() - start_time
-    print(f"\nTraining completed in {total_training_time:.1f}s!")
-    print(f"Best Validation Accuracy: {best_val_acc:.2f}% at epoch {best_epoch}")
+    print(f"\nTraining completed in {total_training_time:.1f}s!", flush=True)
+    print(f"Best Validation Accuracy: {best_val_acc:.2f}% at epoch {best_epoch}", flush=True)
 
-    # Build metrics report
     class_metrics = {}
     for idx, cname in enumerate(classes):
         m = best_per_class[idx]
@@ -275,10 +269,10 @@ def run_training(
     with open(metrics_save_path, "w") as f:
         json.dump(metrics_report, f, indent=2)
 
-    print(f"Model saved to: {model_save_path}")
-    print(f"Metrics saved to: {metrics_save_path}")
+    print(f"Model saved to: {model_save_path}", flush=True)
+    print(f"Metrics saved to: {metrics_save_path}", flush=True)
     return metrics_report
 
 
 if __name__ == "__main__":
-    run_training(epochs=10, batch_size=32, lr=1e-3, img_size=160)
+    run_training(epochs=8, batch_size=32, lr=1e-3, img_size=160)
