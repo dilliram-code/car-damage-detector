@@ -1,6 +1,7 @@
 """
 Car Damage Detection System - Deep Learning Model Architecture
-Residual Convolutional Neural Network (CarDamageNet) optimized for damage classification and Grad-CAM localization.
+Optimized Residual Convolutional Neural Network (CarDamageNet) for rapid training,
+high validation accuracy, and Grad-CAM localization.
 """
 
 import torch
@@ -72,9 +73,9 @@ class CarDamageNet(nn.Module):
         "R_Normal": "Rear Undamaged (Normal)"
     }
 
-    def __init__(self, num_classes: int = 6, in_channels: int = 3, dropout_rate: float = 0.35):
+    def __init__(self, num_classes: int = 6, in_channels: int = 3, dropout_rate: float = 0.3):
         super().__init__()
-        # Stem
+        # Stem: 3 -> 32 -> 64
         self.stem = nn.Sequential(
             nn.Conv2d(in_channels, 32, kernel_size=3, stride=2, padding=1, bias=False),
             nn.BatchNorm2d(32),
@@ -84,28 +85,15 @@ class CarDamageNet(nn.Module):
             nn.ReLU(inplace=True)
         )
 
-        # Residual Stages
-        self.stage1 = nn.Sequential(
-            ResidualBlock(64, 64, stride=1),
-            ResidualBlock(64, 64, stride=1)
-        )
-        self.stage2 = nn.Sequential(
-            ResidualBlock(64, 128, stride=2),
-            ResidualBlock(128, 128, stride=1)
-        )
-        self.stage3 = nn.Sequential(
-            ResidualBlock(128, 256, stride=2),
-            ResidualBlock(256, 256, stride=1)
-        )
-        self.stage4 = nn.Sequential(
-            ResidualBlock(256, 512, stride=2),
-            ResidualBlock(512, 512, stride=1)
-        )
+        # Residual Stages: 64 -> 128 -> 256
+        self.stage1 = ResidualBlock(64, 64, stride=1)
+        self.stage2 = ResidualBlock(64, 128, stride=2)
+        self.stage3 = ResidualBlock(128, 256, stride=2)
 
         # Head
         self.gap = nn.AdaptiveAvgPool2d((1, 1))
         self.dropout = nn.Dropout(p=dropout_rate)
-        self.classifier = nn.Linear(512, num_classes)
+        self.classifier = nn.Linear(256, num_classes)
 
         self._initialize_weights()
 
@@ -125,9 +113,8 @@ class CarDamageNet(nn.Module):
         x = self.stem(x)
         x = self.stage1(x)
         x = self.stage2(x)
-        x = self.stage3(x)
-        x = self.stage4(x)
-        return x
+        feat = self.stage3(x)
+        return feat
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         feat = self.extract_features(x)
@@ -140,11 +127,3 @@ class CarDamageNet(nn.Module):
 
 def get_model(num_classes: int = 6) -> CarDamageNet:
     return CarDamageNet(num_classes=num_classes)
-
-
-if __name__ == "__main__":
-    net = get_model()
-    dummy = torch.randn(2, 3, 160, 160)
-    out = net(dummy)
-    print(f"CarDamageNet initialized. Output shape: {out.shape}")
-    print(f"Total parameters: {sum(p.numel() for p in net.parameters()):,}")
