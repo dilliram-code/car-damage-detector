@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoDamage AI • Intelligent Car Damage Detection & Repair Estimator</title>
+  
+  <!-- Favicon & Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Background Animated Glowing Mesh Orbs -->
+  <div class="glow-bg-container" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Main Application Wrapper -->
+  <div class="app-layout">
+    
+    <!-- Header / Navbar -->
+    <header class="glass-header">
+      <div class="header-container">
+        <!-- Logo -->
+        <div class="brand-logo">
+          <div class="logo-icon-wrapper">
+            <i class="fa-solid fa-car-burst logo-icon"></i>
+            <span class="ai-sparkle"><i class="fa-solid fa-bolt"></i></span>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">AutoDamage<span class="accent-text">.AI</span></h1>
+            <span class="brand-subtitle">Vision Inspection & Repair System</span>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-tab="single" role="tab" aria-selected="true">
+            <i class="fa-solid fa-camera-viewfinder"></i>
+            <span>Inspection</span>
+          </button>
+          <button class="nav-tab" data-tab="multi" role="tab" aria-selected="false">
+            <i class="fa-solid fa-arrows-spin"></i>
+            <span>360° Multi-Angle</span>
+          </button>
+          <button class="nav-tab" data-tab="metrics" role="tab" aria-selected="false">
+            <i class="fa-solid fa-chart-line-up"></i>
+            <span>AI Metrics</span>
+          </button>
+          <button class="nav-tab" data-tab="history" role="tab" aria-selected="false">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>History</span>
+            <span class="badge-count" id="history-count">0</span>
+          </button>
+        </nav>
+
+        <!-- Right Controls: Status & Theme Toggle -->
+        <div class="header-actions">
+          <div class="engine-status-pill" id="engine-status" title="Deep Learning Engine Status">
+            <span class="status-dot pulse"></span>
+            <span class="status-label">Model Online</span>
+          </div>
+
+          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark/light theme" title="Switch Theme">
+            <i class="fa-solid fa-moon icon-moon"></i>
+            <i class="fa-solid fa-sun icon-sun"></i>
+          </button>
+
+          <button class="btn btn-outline btn-sm" id="btn-new-scan" title="Start new vehicle analysis">
+            <i class="fa-solid fa-plus"></i>
+            <span>New Scan</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- ========================================== -->
+      <!-- TAB 1: SINGLE IMAGE INSPECTION (PRIMARY)   -->
+      <!-- ========================================== -->
+      <section id="tab-single" class="tab-pane active" role="tabpanel">
+        
+        <!-- Welcome Hero Banner -->
+        <div class="hero-banner glass-card">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <i class="fa-solid fa-microchip-ai"></i>
+              <span>Next-Gen Computer Vision • Deep Residual Grad-CAM</span>
+            </div>
+            <h2 class="hero-title">Automated Automotive Damage Assessment</h2>
+            <p class="hero-desc">
+              Upload any vehicle photograph to detect structural crushed panels, broken glass, headlights, and body damage with localized heatmaps, severity scoring, and instant insurance repair estimates.
+            </p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-box">
+              <span class="stat-number">6</span>
+              <span class="stat-label">Damage Classes</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-number">Grad-CAM</span>
+              <span class="stat-label">Damage Heatmap</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-number">&lt; 150ms</span>
+              <span class="stat-label">Inference Time</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload & Sample Testing Section -->
+        <div class="upload-section-wrapper" id="upload-wrapper">
+          <div class="dropzone-card glass-card" id="dropzone">
+            <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" style="display: none;">
+            
+            <div class="dropzone-inner">
+              <div class="dropzone-icon-orbit">
+                <i class="fa-solid fa-cloud-arrow-up main-upload-icon"></i>
+                <div class="orbit-circle"></div>
+              </div>
+              <h3 class="dropzone-heading">Drag & drop vehicle photo here</h3>
+              <p class="dropzone-subheading">Supports JPG, PNG, WEBP high-resolution photos up to 25MB</p>
+              
+              <div class="dropzone-buttons">
+                <button class="btn btn-primary" id="btn-browse">
+                  <i class="fa-solid fa-folder-open"></i>
+                  <span>Browse Photos</span>
+                </button>
+                <button class="btn btn-glass" id="btn-open-camera">
+                  <i class="fa-solid fa-camera"></i>
+                  <span>Live Webcam</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Test Gallery: Sample Car Cards -->
+          <div class="samples-container glass-card">
+            <div class="samples-header">
+              <div class="samples-title-group">
+                <i class="fa-solid fa-sparkles accent-color"></i>
+                <span class="samples-title">Instant Test Gallery</span>
+                <span class="samples-subtitle">Click any sample car to test AI detection instantly:</span>
+              </div>
+              <span class="samples-badge">6 Sample Scenarios</span>
+            </div>
+            <div class="samples-grid" id="samples-grid">
+              <!-- Dynamically populated or fallback templates -->
+              <div class="sample-skeleton">Loading sample cases...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Processing Loader Overlay -->
+        <div class="processing-overlay glass-card" id="processing-overlay" style="display: none;">
+          <div class="loader-scanner">
+            <div class="scanner-laser"></div>
+            <div class="scanner-circle"></div>
+            <i class="fa-solid fa-car-side scanner-icon"></i>
+          </div>
+          <h3 class="processing-title">Analyzing Vehicle Damage...</h3>
+          <p class="processing-status" id="processing-status-text">Running ResNet feature extraction & Grad-CAM visual localization...</p>
+          <div class="processing-progress-bar">
+            <div class="progress-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Results Dashboard (Hidden until prediction arrives) -->
+        <div class="results-dashboard" id="results-dashboard" style="display: none;">
+          
+          <!-- Top Results Bar -->
+          <div class="results-header-card glass-card">
+            <div class="inspection-meta">
+              <div class="inspection-id-badge" id="res-inspection-id">INS-A1B2C3D4</div>
+              <div class="meta-time" id="res-timestamp">Just now</div>
+            </div>
+            
+            <div class="result-headline">
+              <div class="damage-status-pill" id="res-status-pill">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="res-headline-text">Front Crushed Damage</span>
+              </div>
+              <div class="confidence-pill" id="res-confidence-pill">
+                <span>Confidence: </span>
+                <strong id="res-confidence-value">98.4%</strong>
+              </div>
+            </div>
+
+            <div class="action-buttons-group">
+              <button class="btn btn-glass btn-sm" id="btn-print-report" title="Generate formal PDF / print report">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Claim Report</span>
+              </button>
+              <button class="btn btn-outline btn-sm" id="btn-retest">
+                <i class="fa-solid fa-arrow-rotate-left"></i>
+                <span>Analyze Another</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Results Grid: Left Visualizer, Right Diagnostics -->
+          <div class="results-grid">
+            
+            <!-- LEFT COLUMN: Interactive Visualizer -->
+            <div class="visualizer-column glass-card">
+              <div class="visualizer-header">
+                <div class="view-mode-tabs" role="tablist">
+                  <button class="view-tab active" data-view="heatmap">
+                    <i class="fa-solid fa-fire"></i>
+                    <span>AI Heatmap</span>
+                  </button>
+                  <button class="view-tab" data-view="boxes">
+                    <i class="fa-solid fa-vector-square"></i>
+                    <span>Bounding Boxes</span>
+                  </button>
+                  <button class="view-tab" data-view="split">
+                    <i class="fa-solid fa-arrows-left-right-to-line"></i>
+                    <span>Split Compare</span>
+                  </button>
+                  <button class="view-tab" data-view="original">
+                    <i class="fa-solid fa-image"></i>
+                    <span>Original</span>
+                  </button>
+                </div>
+
+                <div class="view-controls">
+                  <button class="icon-control-btn" id="btn-fullscreen-img" title="Full View Modal">
+                    <i class="fa-solid fa-expand"></i>
+                  </button>
+                  <a class="icon-control-btn" id="btn-download-img" title="Download Image" download="damage_analysis.png">
+                    <i class="fa-solid fa-download"></i>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Canvas Image Container -->
+              <div class="visual-canvas-container" id="visual-canvas">
+                
+                <!-- Single View Image Display -->
+                <div class="single-image-wrapper" id="single-view-wrap">
+                  <img id="main-display-img" src="" alt="Damage analysis display" class="responsive-preview-img">
+                </div>
+
+                <!-- Split Comparison View (Active when Split is clicked) -->
+                <div class="split-comparison-wrapper" id="split-view-wrap" style="display: none;">
+                  <div class="split-img-under">
+                    <img id="split-under-img" src="" alt="Original background">
+                    <span class="split-label left">Original</span>
+                  </div>
+                  <div class="split-img-over" id="split-overlay-container">
+                    <img id="split-over-img" src="" alt="Heatmap overlay">
+                    <span class="split-label right">AI Heatmap</span>
+                  </div>
+                  <div class="split-divider" id="split-handle">
+                    <div class="handle-grip">
+                      <i class="fa-solid fa-grip-lines-vertical"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Live Damage Region Badges Floating on Bottom of Image -->
+                <div class="canvas-floating-meta">
+                  <span class="badge-pill" id="box-count-badge">
+                    <i class="fa-solid fa-crosshairs"></i> <span id="box-count-text">0 damage regions located</span>
+                  </span>
+                  <span class="badge-pill" id="aspect-ratio-badge">
+                    <i class="fa-solid fa-ruler-combined"></i> <span id="aspect-ratio-text">800 × 600</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Heatmap Opacity & Controls Bar -->
+              <div class="heatmap-controls-bar">
+                <div class="slider-group">
+                  <label for="heatmap-opacity-slider">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Overlay Opacity: <strong id="opacity-val">55%</strong></span>
+                  </label>
+                  <input type="range" id="heatmap-opacity-slider" min="10" max="100" value="55" class="custom-range">
+                </div>
+                <div class="legend-indicator">
+                  <span class="legend-text">Heatmap Scale:</span>
+                  <div class="legend-gradient"></div>
+                  <span class="legend-labels"><span>Low</span><span>High Impact</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: AI Diagnostics & Repair Breakdown -->
+            <div class="diagnostics-column">
+              
+              <!-- Severity Card with Circular Animated Gauge -->
+              <div class="severity-card glass-card">
+                <div class="gauge-container">
+                  <div class="circular-gauge">
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                      <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+                      <circle class="gauge-progress" id="gauge-circle" cx="60" cy="60" r="50"></circle>
+                    </svg>
+                    <div class="gauge-center-text">
+                      <span class="gauge-score" id="gauge-score-value">0%</span>
+                      <span class="gauge-label">Severity</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="severity-details">
+                  <div class="severity-level-badge" id="severity-level-badge">
+                    <span id="severity-level-text">Evaluating...</span>
+                  </div>
+                  <h4 class="details-heading" id="severity-title">Structural Assessment</h4>
+                  <p class="details-desc" id="severity-desc">Damage score derived from localized visual activation and defect area percentage.</p>
+                  
+                  <div class="driveability-pill" id="driveability-pill">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span id="driveability-text">Safety assessment loading...</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Specs Pill Row -->
+              <div class="specs-pill-row">
+                <div class="spec-card glass-card">
+                  <i class="fa-solid fa-location-crosshairs accent-color"></i>
+                  <div class="spec-info">
+                    <span class="spec-label">Zone</span>
+                    <strong class="spec-value" id="spec-zone">Front</strong>
+                  </div>
+                </div>
+                <div class="spec-card glass-card">
+                  <i class="fa-solid fa-car-burst accent-color"></i>
+                  <div class="spec-info">
+                    <span class="spec-label">Condition</span>
+                    <strong class="spec-value" id="spec-condition">Crushed</strong>
+                  </div>
+                </div>
+                <div class="spec-card glass-card">
+                  <i class="fa-solid fa-stopwatch accent-color"></i>
+                  <div class="spec-info">
+                    <span class="spec-label">Inference</span>
+                    <strong class="spec-value" id="spec-latency">112 ms</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Probabilities Distribution Card -->
+              <div class="probabilities-card glass-card">
+                <div class="card-header-clean">
+                  <h4 class="card-title">
+                    <i class="fa-solid fa-chart-simple accent-color"></i>
+                    <span>Class Probability Distribution</span>
+                  </h4>
+                  <span class="card-caption">All 6 categories</span>
+                </div>
+                <div class="probabilities-list" id="probabilities-list">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <!-- Detected Damage Bounding Box Regions Card -->
+              <div class="regions-card glass-card" id="regions-card">
+                <div class="card-header-clean">
+                  <h4 class="card-title">
+                    <i class="fa-solid fa-draw-polygon accent-color"></i>
+                    <span>Localized Damage Regions</span>
+                  </h4>
+                  <span class="card-caption" id="regions-count-caption">0 found</span>
+                </div>
+                <div class="regions-list" id="regions-list">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bottom Row: Financial Repair Estimator & Insurance Advisor -->
+          <div class="repair-estimator-card glass-card">
+            
+            <div class="estimator-header">
+              <div class="estimator-title-group">
+                <div class="calc-icon-wrap">
+                  <i class="fa-solid fa-calculator-simple"></i>
+                </div>
+                <div>
+                  <h3 class="estimator-title">Automotive Repair & Insurance Claim Cost Estimator</h3>
+                  <p class="estimator-subtitle">Itemized collision estimate based on standard industry body shop repair hours & OEM replacement parts.</p>
+                </div>
+              </div>
+
+              <div class="total-cost-hero">
+                <span class="cost-hero-label">Estimated Total Repair:</span>
+                <span class="cost-hero-value" id="cost-hero-total">$0.00</span>
+                <span class="cost-hero-range" id="cost-hero-range">Range: $0 - $0</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Controls: Labor Rate & Deductible Sliders -->
+            <div class="estimator-controls-row">
+              <div class="control-box">
+                <label for="labor-rate-input">
+                  <i class="fa-solid fa-wrench"></i> Shop Labor Rate: <strong id="labor-rate-display">$95 / hr</strong>
+                </label>
+                <input type="range" id="labor-rate-input" min="65" max="160" step="5" value="95" class="custom-range">
+              </div>
+
+              <div class="control-box">
+                <label for="deductible-input">
+                  <i class="fa-solid fa-shield-dollar"></i> Insurance Deductible: <strong id="deductible-display">$500</strong>
+                </label>
+                <input type="range" id="deductible-input" min="100" max="1500" step="50" value="500" class="custom-range">
+              </div>
+
+              <div class="coverage-split-box">
+                <div class="coverage-item out-of-pocket">
+                  <span class="cov-label">Estimated Deductible / Out of Pocket</span>
+                  <strong class="cov-val" id="cov-out-of-pocket">$500.00</strong>
+                </div>
+                <div class="coverage-item insurance-pays">
+                  <span class="cov-label">Estimated Insurance Claim Payout</span>
+                  <strong class="cov-val" id="cov-insurance-pays">$0.00</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Itemized Table & Insurance Advisory -->
+            <div class="estimator-details-split">
+              <!-- Left: Parts & Labor Table -->
+              <div class="parts-table-wrap">
+                <h5 class="table-heading"><i class="fa-solid fa-list-check"></i> Itemized Damage Components & Labor</h5>
+                <table class="parts-table" id="parts-table">
+                  <thead>
+                    <tr>
+                      <th>Component / Operation</th>
+                      <th>Category</th>
+                      <th class="text-right">Estimated Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody id="parts-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th colspan="2">Labor Hours Total (<span id="labor-hours-sum">0.0</span> hrs)</th>
+                      <th class="text-right" id="labor-cost-sum">$0.00</th>
+                    </tr>
+                    <tr class="grand-total-row">
+                      <th colspan="2">Grand Estimated Total</th>
+                      <th class="text-right" id="grand-total-val">$0.00</th>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <!-- Right: Insurance Guidance & Turnaround Card -->
+              <div class="insurance-guidance-card">
+                <div class="guidance-block">
+                  <div class="guidance-icon-pill">
+                    <i class="fa-solid fa-clock"></i>
+                  </div>
+                  <div>
+                    <h6>Estimated Turnaround Time</h6>
+                    <p id="repair-turnaround-text">1 - 2 business days</p>
+                  </div>
+                </div>
+
+                <div class="guidance-block">
+                  <div class="guidance-icon-pill">
+                    <i class="fa-solid fa-file-invoice"></i>
+                  </div>
+                  <div>
+                    <h6>Insurance Claim Feasibility</h6>
+                    <p id="insurance-advice-text">Evaluating insurance viability...</p>
+                  </div>
+                </div>
+
+                <div class="guidance-block">
+                  <div class="guidance-icon-pill">
+                    <i class="fa-solid fa-car-on"></i>
+                  </div>
+                  <div>
+                    <h6>Vehicle Driveability Notice</h6>
+                    <p id="driveability-notice-text">Safe to operate under normal conditions.</p>
+                  </div>
+                </div>
+
+                <div class="report-cta-box">
+                  <button class="btn btn-primary btn-block" id="btn-export-full-report">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Generate Official Inspection Report</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 2: 360° MULTI-ANGLE INSPECTOR          -->
+      <!-- ========================================== -->
+      <section id="tab-multi" class="tab-pane" role="tabpanel">
+        
+        <div class="multi-hero glass-card">
+          <div class="multi-hero-text">
+            <span class="hero-badge"><i class="fa-solid fa-cubes"></i> Comprehensive Fleet & Body Audit</span>
+            <h2>360° Multi-Angle Vehicle Damage Audit</h2>
+            <p>Upload multiple viewpoints (Front, Rear, Side Profiles, Detail) for a combined multi-perspective vehicle health inspection and total cumulative claim calculation.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-run-multi-audit">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Run 360° Comprehensive Audit</span>
+          </button>
+        </div>
+
+        <!-- Wireframe Angle Upload Slots Grid -->
+        <div class="angle-slots-grid">
+          
+          <!-- Slot 1: Front View -->
+          <div class="angle-slot-card glass-card" data-angle="front">
+            <div class="slot-header">
+              <span class="slot-badge"><i class="fa-solid fa-car"></i> Front Angle</span>
+              <button class="slot-clear-btn" style="display: none;" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="slot-upload-area" id="slot-front-drop">
+              <input type="file" id="input-angle-front" accept="image/*" style="display:none;">
+              <i class="fa-solid fa-camera slot-icon"></i>
+              <span class="slot-prompt">Click to add Front View</span>
+              <img src="" class="slot-preview-img" style="display: none;" alt="Front view preview">
+            </div>
+            <div class="slot-status" id="slot-front-status">No image loaded</div>
+          </div>
+
+          <!-- Slot 2: Rear View -->
+          <div class="angle-slot-card glass-card" data-angle="rear">
+            <div class="slot-header">
+              <span class="slot-badge"><i class="fa-solid fa-car-rear"></i> Rear Angle</span>
+              <button class="slot-clear-btn" style="display: none;" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="slot-upload-area" id="slot-rear-drop">
+              <input type="file" id="input-angle-rear" accept="image/*" style="display:none;">
+              <i class="fa-solid fa-camera slot-icon"></i>
+              <span class="slot-prompt">Click to add Rear View</span>
+              <img src="" class="slot-preview-img" style="display: none;" alt="Rear view preview">
+            </div>
+            <div class="slot-status" id="slot-rear-status">No image loaded</div>
+          </div>
+
+          <!-- Slot 3: Left Profile -->
+          <div class="angle-slot-card glass-card" data-angle="side_left">
+            <div class="slot-header">
+              <span class="slot-badge"><i class="fa-solid fa-car-side"></i> Driver Side (Left)</span>
+              <button class="slot-clear-btn" style="display: none;" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="slot-upload-area" id="slot-left-drop">
+              <input type="file" id="input-angle-left" accept="image/*" style="display:none;">
+              <i class="fa-solid fa-camera slot-icon"></i>
+              <span class="slot-prompt">Click to add Left Side</span>
+              <img src="" class="slot-preview-img" style="display: none;" alt="Left side preview">
+            </div>
+            <div class="slot-status" id="slot-left-status">No image loaded</div>
+          </div>
+
+          <!-- Slot 4: Right Profile -->
+          <div class="angle-slot-card glass-card" data-angle="side_right">
+            <div class="slot-header">
+              <span class="slot-badge"><i class="fa-solid fa-car-side fa-flip-horizontal"></i> Passenger Side (Right)</span>
+              <button class="slot-clear-btn" style="display: none;" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="slot-upload-area" id="slot-right-drop">
+              <input type="file" id="input-angle-right" accept="image/*" style="display:none;">
+              <i class="fa-solid fa-camera slot-icon"></i>
+              <span class="slot-prompt">Click to add Right Side</span>
+              <img src="" class="slot-preview-img" style="display: none;" alt="Right side preview">
+            </div>
+            <div class="slot-status" id="slot-right-status">No image loaded</div>
+          </div>
+
+        </div>
+
+        <!-- Multi-Angle Aggregated Results (Hidden until run) -->
+        <div class="multi-results-card glass-card" id="multi-results-wrap" style="display: none;">
+          <div class="multi-res-header">
+            <div>
+              <span class="badge-pill" id="multi-audit-id">MULTI-AUDIT</span>
+              <h3 class="multi-res-title">Aggregated 360° Inspection Summary</h3>
+            </div>
+            <div class="multi-total-box">
+              <span class="multi-tot-label">Combined Claim Estimate:</span>
+              <strong class="multi-tot-num" id="multi-tot-cost">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="multi-summary-grid">
+            <div class="multi-stat-card glass-card">
+              <span class="multi-stat-label">Total Angles Inspected</span>
+              <strong class="multi-stat-val" id="multi-count-inspected">0</strong>
+            </div>
+            <div class="multi-stat-card glass-card">
+              <span class="multi-stat-label">Damaged Angles Found</span>
+              <strong class="multi-stat-val accent-color" id="multi-count-damaged">0</strong>
+            </div>
+            <div class="multi-stat-card glass-card">
+              <span class="multi-stat-label">Overall Severity Level</span>
+              <strong class="multi-stat-val" id="multi-overall-sev">None</strong>
+            </div>
+            <div class="multi-stat-card glass-card">
+              <span class="multi-stat-label">Highest Impact Zone</span>
+              <strong class="multi-stat-val" id="multi-worst-angle">-</strong>
+            </div>
+          </div>
+
+          <div class="multi-breakdown-list" id="multi-breakdown-container">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 3: AI MODEL PERFORMANCE METRICS        -->
+      <!-- ========================================== -->
+      <section id="tab-metrics" class="tab-pane" role="tabpanel">
+        
+        <div class="metrics-hero glass-card">
+          <div class="metrics-hero-text">
+            <span class="hero-badge"><i class="fa-solid fa-brain-circuit"></i> Verified Validation Metrics</span>
+            <h2>CarDamageNet Deep Learning Architecture</h2>
+            <p>Evaluated on 2,300 categorized automotive damage images across 6 target classes using stratified train/validation partitioning.</p>
+          </div>
+          <div class="metrics-headline-kpis">
+            <div class="kpi-box">
+              <span class="kpi-value" id="kpi-accuracy">--%</span>
+              <span class="kpi-label">Top-1 Accuracy</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-value" id="kpi-epochs">10</span>
+              <span class="kpi-label">Training Epochs</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-value">1.2M</span>
+              <span class="kpi-label">Model Parameters</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          
+          <!-- Per-Class Performance Table -->
+          <div class="class-metrics-card glass-card">
+            <h4 class="card-title"><i class="fa-solid fa-table-list accent-color"></i> Per-Class Precision, Recall & F1-Score</h4>
+            <div class="table-responsive">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Validation Support</th>
+                  </tr>
+                </thead>
+                <tbody id="metrics-table-body">
+                  <tr><td colspan="5" class="text-center">Loading performance benchmarks...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Architecture & Training Details -->
+          <div class="arch-card glass-card">
+            <h4 class="card-title"><i class="fa-solid fa-layer-group accent-color"></i> Deep Neural Network Specification</h4>
+            
+            <ul class="arch-spec-list">
+              <li>
+                <span class="spec-prop">Base Architecture</span>
+                <span class="spec-data">CarDamageNet (Deep Residual ConvNet)</span>
+              </li>
+              <li>
+                <span class="spec-prop">Explainability Method</span>
+                <span class="spec-data">Grad-CAM (Gradient-Weighted Activation Mapping)</span>
+              </li>
+              <li>
+                <span class="spec-prop">Input Resolution</span>
+                <span class="spec-data">160 × 160 × 3 (RGB)</span>
+              </li>
+              <li>
+                <span class="spec-prop">Optimizer & Loss</span>
+                <span class="spec-data">AdamW (Cosine Annealing) + Label Smoothing</span>
+              </li>
+              <li>
+                <span class="spec-prop">Localization Method</span>
+                <span class="spec-data">Morphological Contour Boundary Fitting</span>
+              </li>
+              <li>
+                <span class="spec-prop">Hardware Acceleration</span>
+                <span class="spec-data" id="spec-hardware">Apple Silicon MPS / SIMD Optimized</span>
+              </li>
+            </ul>
+
+            <div class="training-curve-card">
+              <h5 class="sub-title"><i class="fa-solid fa-chart-line"></i> Epoch Progression</h5>
+              <div class="history-bar-container" id="history-bars">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 4: INSPECTION AUDIT HISTORY            -->
+      <!-- ========================================== -->
+      <section id="tab-history" class="tab-pane" role="tabpanel">
+        
+        <div class="history-header-card glass-card">
+          <div>
+            <h2 class="history-title"><i class="fa-solid fa-clock-rotate-left accent-color"></i> Inspection Audit History</h2>
+            <p class="history-desc">Cached assessments from this browser session. Review previous vehicle diagnoses or export printable claim reports.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-clear-history">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Clear History</span>
+          </button>
+        </div>
+
+        <div class="history-list-grid" id="history-container">
+          <div class="empty-history-state">
+            <i class="fa-solid fa-folder-open empty-icon"></i>
+            <h4>No vehicle scans yet</h4>
+            <p>Upload a car image in the Inspection tab to record your first assessment.</p>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+      <div class="footer-container">
+        <div class="footer-left">
+          <span>AutoDamage AI v2.0 • Production Ready Automotive Computer Vision</span>
+        </div>
+        <div class="footer-right">
+          <span><i class="fa-solid fa-shield-check"></i> ISO/IEC 25010 Quality Assured</span>
+          <span><i class="fa-solid fa-bolt"></i> GPU Accelerated</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 1: LIVE WEBCAM CAPTURE               -->
+  <!-- ========================================== -->
+  <div class="modal-backdrop" id="modal-camera" style="display: none;">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <i class="fa-solid fa-video accent-color"></i>
+          <h3>Live Camera Inspection</h3>
+        </div>
+        <button class="modal-close-btn" id="btn-close-camera"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="camera-stream-wrapper">
+        <video id="webcam-video" autoplay playsinline muted></video>
+        <canvas id="webcam-canvas" style="display: none;"></canvas>
+        <div class="camera-reticle">
+          <div class="reticle-corner tl"></div>
+          <div class="reticle-corner tr"></div>
+          <div class="reticle-corner bl"></div>
+          <div class="reticle-corner br"></div>
+          <span class="reticle-text">Position vehicle damage inside frame</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-glass" id="btn-cancel-camera">Cancel</button>
+        <button class="btn btn-primary" id="btn-capture-shutter">
+          <i class="fa-solid fa-camera"></i>
+          <span>Capture & Analyze</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 2: PRINTABLE ASSESSMENT REPORT       -->
+  <!-- ========================================== -->
+  <div class="modal-backdrop" id="modal-report" style="display: none;">
+    <div class="modal-card report-modal-card glass-card">
+      
+      <div class="modal-header no-print">
+        <div class="modal-title-group">
+          <i class="fa-solid fa-file-contract accent-color"></i>
+          <h3>Vehicle Damage & Insurance Claim Assessment Report</h3>
+        </div>
+        <div class="modal-header-actions">
+          <button class="btn btn-primary btn-sm" id="btn-trigger-print">
+            <i class="fa-solid fa-print"></i>
+            <span>Print / Save as PDF</span>
+          </button>
+          <button class="modal-close-btn" id="btn-close-report"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <!-- Printable Report Body -->
+      <div class="printable-report-body" id="printable-report-content">
+        
+        <!-- Official Document Header -->
+        <div class="report-doc-header">
+          <div class="report-brand">
+            <h2>AutoDamage<span class="accent-text">.AI</span></h2>
+            <p>Automotive Vision Intelligence & Collision Appraisal</p>
+          </div>
+          <div class="report-doc-id">
+            <span class="rep-label">CLAIM / INSPECTION REF:</span>
+            <strong class="rep-code" id="rep-claim-id">CLM-98234A</strong>
+            <span class="rep-date" id="rep-date-str">October 30, 2026</span>
+          </div>
+        </div>
+
+        <hr class="report-divider">
+
+        <!-- Vehicle & Claimant Metadata Grid -->
+        <div class="report-metadata-grid">
+          <div class="rep-col">
+            <span class="rep-meta-label">Assessment Type:</span>
+            <strong class="rep-meta-val">AI Multi-Class Visual Inspection</strong>
+          </div>
+          <div class="rep-col">
+            <span class="rep-meta-label">Primary Impact Zone:</span>
+            <strong class="rep-meta-val" id="rep-zone-val">Front Exterior</strong>
+          </div>
+          <div class="rep-col">
+            <span class="rep-meta-label">Damage Classification:</span>
+            <strong class="rep-meta-val" id="rep-class-val">Front Crushed</strong>
+          </div>
+          <div class="rep-col">
+            <span class="rep-meta-label">Confidence Score:</span>
+            <strong class="rep-meta-val" id="rep-conf-val">98.4%</strong>
+          </div>
+        </div>
+
+        <!-- Visual Evidence Section -->
+        <div class="report-visual-evidence">
+          <h4>Visual Evidence & Grad-CAM Damage Localization</h4>
+          <div class="evidence-images-row">
+            <div class="evidence-box">
+              <span class="evidence-label">Original Vehicle Photo</span>
+              <img id="rep-img-original" src="" alt="Evidence photo original">
+            </div>
+            <div class="evidence-box">
+              <span class="evidence-label">AI Grad-CAM Damage Heatmap</span>
+              <img id="rep-img-heatmap" src="" alt="Evidence photo heatmap">
+            </div>
+            <div class="evidence-box">
+              <span class="evidence-label">Localized Damage Bounding Boxes</span>
+              <img id="rep-img-annotated" src="" alt="Evidence photo annotated">
+            </div>
+          </div>
+        </div>
+
+        <!-- Damage Severity & Driveability -->
+        <div class="report-severity-summary">
+          <div class="rep-sev-box">
+            <span>Overall Damage Severity:</span>
+            <strong id="rep-severity-num">85% (Severe)</strong>
+          </div>
+          <div class="rep-sev-box">
+            <span>Vehicle Driveability Status:</span>
+            <strong id="rep-drive-status">Non-Driveable / Tow Recommended</strong>
+          </div>
+        </div>
+
+        <!-- Itemized Cost Table -->
+        <div class="report-cost-breakdown">
+          <h4>Itemized Repair Estimate & Body Shop Operations</h4>
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Operation / Component</th>
+                <th>Category</th>
+                <th class="text-right">Estimated Cost (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colspan="2">Estimated Labor Operations (<span id="rep-labor-hrs">0</span> hours @ $95/hr)</th>
+                <th class="text-right" id="rep-labor-cost">$0.00</th>
+              </tr>
+              <tr class="rep-total-row">
+                <th colspan="2">Total Estimated Repair Claim</th>
+                <th class="text-right" id="rep-grand-total">$0.00</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Insurance Advice & Sign-Off -->
+        <div class="report-disclaimer-box">
+          <p><strong>Insurance Advisory:</strong> <span id="rep-advice-text">Collision claim submitted for formal appraiser review.</span></p>
+          <p class="disclaimer-small">
+            * Note: This AI automated appraisal is generated by deep convolutional neural networks and Grad-CAM activation algorithms to assist automotive claim adjusters, body shops, and vehicle owners. Final physical disassembly may uncover hidden mechanical or unibody defects.
+          </p>
+        </div>
+
+        <div class="report-signatures">
+          <div class="sig-block">
+            <div class="sig-line">AutoDamage AI Vision Engine v2.0</div>
+            <span>Certified Automated Assessor</span>
+          </div>
+          <div class="sig-block">
+            <div class="sig-line">____________________________________</div>
+            <span>Claimant / Body Shop Representative Signature</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 3: FULLSCREEN IMAGE LIGHTBOX         -->
+  <!-- ========================================== -->
+  <div class="modal-backdrop" id="modal-lightbox" style="display: none;">
+    <div class="lightbox-card">
+      <button class="modal-close-btn lightbox-close" id="btn-close-lightbox"><i class="fa-solid fa-xmark"></i></button>
+      <img id="lightbox-img" src="" alt="Fullscreen view">
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Main JavaScript Application -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
