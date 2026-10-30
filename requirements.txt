@@ -1,0 +1,15 @@
+# Core Machine Learning & Computer Vision
+torch>=2.0.0
+torchvision>=0.15.0
+opencv-python-headless>=4.8.0
+Pillow>=9.5.0
+numpy>=1.22.0
+matplotlib>=3.7.0
+
+# Web Application & API Framework
+Flask>=3.0.0
+Werkzeug>=3.0.0
+
+# Optional Production Utilities
+gunicorn>=21.2.0
+python-multipart>=0.0.9
