@@ -1,2 +1,6 @@
 dataset/
 tf_env/
+__pycache__/
+*.pyc
+.DS_Store
+models/*.pth
