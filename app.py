@@ -129,7 +129,7 @@ def predict_damage():
         inference_time_ms = round((time.time() - t0) * 1000, 1)
 
         result["inference_time_ms"] = inference_time_ms
-        result["timestamp"] = datetime.utcnow().isoformat() + "Z"
+        result["timestamp"] = datetime.now(timezone.utc).isoformat()
         result["inspection_id"] = f"INS-{uuid.uuid4().hex[:8].upper()}"
 
         return jsonify(result)
@@ -188,7 +188,7 @@ def predict_multi_angle():
 
     return jsonify({
         "inspection_id": f"MULTI-{uuid.uuid4().hex[:8].upper()}",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "angles_inspected": list(results_by_angle.keys()),
         "damaged_angles": damaged_angles,
         "worst_angle": worst_angle,
